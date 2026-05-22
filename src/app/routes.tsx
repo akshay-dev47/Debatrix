@@ -18,6 +18,7 @@ import { useAuth } from "../context/AuthContext";
 import { OnlineLobby } from "./pages/online/onlineLobby";
 import { OnlineRoom } from "./pages/online/onlineRoom";
 import { OnlineAudience } from "./pages/online/onlineAudience";
+import { OnlineSummary } from "./pages/online/onlineSummary";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -88,6 +89,10 @@ export const router = createBrowserRouter([
       {
         path: "online/audience/:roomCode",
         element: <OnlineAudience />,
+      },
+      {
+        path: "online/summary/:roomCode",
+        element: <ProtectedRoute><OnlineSummary /></ProtectedRoute>,
       },
       { path: "*", Component: NotFound },
     ],

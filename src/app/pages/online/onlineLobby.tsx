@@ -17,12 +17,27 @@ function generateRoomCode(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  return "Something went wrong while creating the room.";
+}
+
+function withTimeout<T>(promise: Promise<T>, message: string, timeoutMs = 15000): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) => {
+      window.setTimeout(() => reject(new Error(message)), timeoutMs);
+    }),
+  ]);
+}
+
 export function OnlineLobby() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [mode, setMode] = useState<"choose" | "create" | "join">("choose");
   const [joinCode, setJoinCode] = useState("");
   const [joinError, setJoinError] = useState("");
+  const [createError, setCreateError] = useState("");
   const [joinLoading, setJoinLoading] = useState(false);
   const [createLoading, setCreateLoading] = useState(false);
 
@@ -62,10 +77,21 @@ export function OnlineLobby() {
   const handleCreateRoom = async () => {
     if (!user) return;
     setCreateLoading(true);
+    setCreateError("");
     try {
       const roomCode = generateRoomCode();
-      const forFiltered = forSpeakers.filter(s => s.name.trim());
-      const againstFiltered = againstSpeakers.filter(s => s.name.trim());
+      const forFiltered = forSpeakers
+        .filter(s => s.name.trim())
+        .map(s => ({ ...s, name: s.name.trim() }));
+      const againstFiltered = againstSpeakers
+        .filter(s => s.name.trim())
+        .map(s => ({ ...s, name: s.name.trim() }));
+
+      if (!topic.trim() || forFiltered.length === 0 || againstFiltered.length === 0) {
+        setCreateError("Add a motion and at least one speaker on each side.");
+        return;
+      }
+
       const turns: { name: string; side: "for" | "against"; round: number }[] = [];
       for (let r = 1; r <= rounds; r++) {
         const fi = (r - 1) % forFiltered.length;
@@ -73,8 +99,8 @@ export function OnlineLobby() {
         turns.push({ name: forFiltered[fi].name, side: "for", round: r });
         turns.push({ name: againstFiltered[ai].name, side: "against", round: r });
       }
-      await setDoc(doc(db, "rooms", roomCode), {
-        topic,
+      await withTimeout(setDoc(doc(db, "rooms", roomCode), {
+        topic: topic.trim(),
         hostId: user.uid,
         hostName: user.displayName || "Host",
         status: "waiting",
@@ -96,11 +122,12 @@ export function OnlineLobby() {
         turnIndex: 0,
         winner: null,
         startedAt: null,
-      });
+      }), "Room creation is taking too long. Check Firestore rules, internet, or Firebase console permissions.");
       sessionStorage.setItem("debatrixOnlineRoomCode", roomCode);
       navigate(`/online/room/${roomCode}`);
     } catch (e) {
       console.error(e);
+      setCreateError(getErrorMessage(e));
     } finally {
       setCreateLoading(false);
     }
@@ -404,6 +431,11 @@ export function OnlineLobby() {
                         {createLoading ? "Creating Room..." : "Create Room"}
                       </button>
                     </div>
+                    {createError && (
+                      <p className="mt-4 rounded-xl border border-[#6B1D1D]/40 bg-[#6B1D1D]/20 px-4 py-3 text-sm text-[#F5F1E6]">
+                        {createError}
+                      </p>
+                    )}
                   </motion.div>
                 )}
               </AnimatePresence>

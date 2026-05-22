@@ -18,7 +18,7 @@ export default defineConfig({
   // Custom dev server settings
   server: {
     port: 5173,
-    open: false, // prevents auto-opening browser with Figma URL
+    open: true,
   },
 
   // App metadata

@@ -252,7 +252,7 @@ export function OnlineRoom() {
             <p className="text-[#A89F8F] text-xs uppercase tracking-widest">Live Video</p>
           </div>
           <iframe
-            src={`https://meet.jit.si/debatrix-${roomCode}#config.startWithVideoMuted=false&config.startWithAudioMuted=false&interfaceConfig.SHOW_JITSI_WATERMARK=false`}
+            src={`https://meet.jit.si/debatrix-${roomCode}?userInfo.displayName=${encodeURIComponent(user?.displayName || 'Debater')}&prejoin=false&config.startWithVideoMuted=false&config.startAudioMuted=false&config.disableRemoteControl=true&interfaceConfig.TOOLBAR_BUTTONS=["microphone","camera","desktop","fullscreen","hangup"]&interfaceConfig.SHOW_JITSI_WATERMARK=false&interfaceConfig.SHOW_CHROME_EXTENSION_BANNER=false&interfaceConfig.SHOW_PRESENCE_STATUS=true`}
             className="w-full"
             style={{ height: "420px", border: "none" }}
             allow="camera; microphone; fullscreen; display-capture"

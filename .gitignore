@@ -7,9 +7,14 @@ dist/
 # Environment variables
 .env
 .env.local
+env
 
 # VS Code
 .vscode/
 
 # Logs
 *.log
+
+# Local duplicate/generated folders
+Debatrix/
+gitignore.txt
